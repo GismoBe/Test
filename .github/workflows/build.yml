@@ -1,0 +1,27 @@
+name: Build IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - run: unzip -o MediaHub.zip
+      - run: brew install xcodegen
+      - run: xcodebuild -downloadPlatform tvOS || true
+      - name: Bouw en verpak
+        working-directory: MediaHub
+        run: |
+          xcodegen generate
+          xcodebuild -project MediaHub.xcodeproj -scheme MediaHub \
+            -configuration Release -destination 'generic/platform=tvOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          cp -R build/Build/Products/Release-appletvos/MediaHub.app Payload/
+          zip -qry ../MediaHub-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v6
+        with:
+          name: MediaHub-unsigned
+          path: MediaHub-unsigned.ipa
