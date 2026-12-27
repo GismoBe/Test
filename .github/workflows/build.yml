@@ -12,13 +12,17 @@ jobs:
         working-directory: MediaHub
         run: |
           xcodegen generate
-          xcodebuild -project MediaHub.xcodeproj -scheme MediaHub \
-            -configuration Release -destination 'generic/platform=tvOS' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-          mkdir Payload
-          cp -R build/Build/Products/Release-appletvos/MediaHub.app Payload/
-          zip -qry ../MediaHub-unsigned.ipa Payload
+          build() {
+            xcodebuild -project MediaHub.xcodeproj -scheme "$1" \
+              -configuration Release -destination "generic/platform=$2" \
+              -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+            rm -rf Payload && mkdir Payload
+            cp -R "build/Build/Products/Release-$3/$1.app" Payload/
+            zip -qry "../$4" Payload
+          }
+          build MediaHub tvOS appletvos MediaHub-AppleTV-unsigned.ipa
+          build MediaHubPhone iOS iphoneos MediaHub-iPhone-unsigned.ipa
       - uses: actions/upload-artifact@v6
         with:
-          name: MediaHub-unsigned
-          path: MediaHub-unsigned.ipa
+          name: MediaHub-ipas
+          path: "*.ipa"
