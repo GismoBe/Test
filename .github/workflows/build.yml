@@ -11,6 +11,7 @@ jobs:
       - name: Bouw en verpak
         working-directory: MediaHub
         run: |
+          sed -i '' 's/sources: \[MediaHub\]/sources: [{path: MediaHub, excludes: [Info.plist]}]/' project.yml
           xcodegen generate
           build() {
             xcodebuild -project MediaHub.xcodeproj -scheme "$1" \
